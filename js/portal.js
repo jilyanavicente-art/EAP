@@ -14,8 +14,6 @@
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const escapeHTML = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const clubName = slug => (CLUBS.find(c=>c[0]===slug)||[slug,slug])[1];
-  const positionRank = position => {const p=String(position||'').toLowerCase();const fixed=['president','vice president','secretary','assistant secretary','treasurer','assistant treasurer','auditor','public information officer','p.i.o','protocol officer','peace officer','quarter master','quartermaster','cheerleader'];const i=fixed.indexOf(p);if(i>=0)return i;const grade=p.match(/grade\s*(\d+)/);if(grade)return 100+Number(grade[1]);return 200;};
-
   const msg = (form, text, error=false) => { const el=$(".form-message",form); if(el){el.textContent=text;el.classList.toggle("error",error);} };
   const setupSelects = () => $$('select[name="club"]').forEach(sel => {
     sel.innerHTML = '<option value="">Choose a club</option>' + CLUBS.map(([v,n])=>`<option value="${v}">${escapeHTML(n)}</option>`).join("");
@@ -137,8 +135,7 @@
     const host=$("#club-officer-list");if(!host)return;
     const slug=host.dataset.club;
     if(!db){host.innerHTML=configWarning();return;}
-    const {data,error}=await db.from("officers").select("*").eq("club_slug",slug);
-    if(data)data.sort((a,b)=>positionRank(a.position)-positionRank(b.position)||String(a.position).localeCompare(String(b.position)));
+    const {data,error}=await db.from("officers").select("*").eq("club_slug",slug).order("created_at",{ascending:true});
     if(error){host.textContent="Unable to load club officers.";return;}
     if(!data.length){host.innerHTML='<p class="notice">No officers have been added for this club yet.</p>';return;}
     host.innerHTML=data.map(o=>`<article class="officer officer-dynamic"><img class="officer-photo-img" src="${escapeHTML(imageSrc(o.image_url))}" alt="${escapeHTML(o.officer_name)}"><h4>${escapeHTML(o.officer_name)}</h4><p>${escapeHTML(o.position)}</p></article>`).join("");
@@ -176,7 +173,6 @@
       $$(".admin-section").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab));
     }));
     $("#officer-form").addEventListener("submit",saveOfficer);
-    const accountForm=$("#club-account-form"); if(accountForm){setupAccountClubSelect();accountForm.addEventListener("submit",saveClubAccount);}
     $("#officer-filter").addEventListener("change",loadAdminOfficers);
     $("#accomplishment-form").addEventListener("submit",saveAccomplishment);
     const achievementImageInput=$("#accomplishment-images-input");
@@ -198,22 +194,24 @@
   }
 
   async function loadAdminData(){
-    await Promise.all([loadRegistrations(),loadAdminOfficers(),loadClubAccounts(),loadAccomplishments(),loadAnnouncements(),loadClubSettings()]);
+    await Promise.all([loadRegistrations(),loadAdminOfficers(),loadAccomplishments(),loadAnnouncements(),loadClubSettings()]);
   }
-  function setupAccountClubSelect(){const select=$('#club-account-form select[name="club_slug"]');if(select)select.innerHTML='<option value="">Choose a club</option>'+CLUBS.map(([slug,name])=>`<option value="${slug}">${escapeHTML(name)}</option>`).join('');}
-  async function saveClubAccount(e){e.preventDefault();const f=e.currentTarget,fd=new FormData(f);const uid=String(fd.get('user_id')).trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid)){msg(f,'Please enter a valid Supabase Auth User UID.',true);return;}const {error}=await db.from('profiles').upsert({user_id:uid,full_name:String(fd.get('full_name')).trim(),club_slug:fd.get('club_slug'),role:'club_officer',officer_position:fd.get('officer_position'),is_active:true},{onConflict:'user_id'});if(error){msg(f,error.message,true);return;}f.reset();msg(f,'Club officer account assigned successfully.');await loadClubAccounts();}
-  async function loadClubAccounts(){const host=$('#club-account-list');if(!host)return;const {data,error}=await db.from('profiles').select('user_id,full_name,club_slug,role,officer_position,is_active').eq('role','club_officer').order('club_slug').order('officer_position');if(error){host.textContent='Could not load officer accounts: '+error.message;return;}host.innerHTML=data.length?data.map(a=>`<div class="admin-list-item"><strong>${escapeHTML(a.full_name)}</strong><p>${escapeHTML(clubName(a.club_slug))} · ${escapeHTML(a.officer_position||'Officer')}</p><small>${escapeHTML(a.user_id)}</small><p><span class="status ${a.is_active?'approved':'rejected'}">${a.is_active?'Active':'Inactive'}</span></p><button class="mini-btn ${a.is_active?'reject':'approve'}" data-account-id="${escapeHTML(a.user_id)}" data-active="${a.is_active?'true':'false'}">${a.is_active?'Deactivate':'Reactivate'}</button></div>`).join(''):'<p class="small">No officer login accounts have been assigned yet.</p>';
-    $$('[data-account-id]',host).forEach(b=>b.addEventListener('click',async()=>{const active=b.dataset.active!=='true';const {error}=await db.from('profiles').update({is_active:active}).eq('user_id',b.dataset.accountId);if(error){alert(error.message);return;}await loadClubAccounts();}));}
-
   async function loadRegistrations(){
     const host=$("#registration-groups");
-    const {data,error}=await db.from("profiles").select("user_id,full_name,grade_level,section,lrn,contact_number,club_slug,created_at,is_active").eq("role","student").order("created_at",{ascending:false});
-    if(error){host.textContent="Could not load student accounts. Run the student portal SQL migration first.";return;}
+    const {data,error}=await db.from("registrations").select("*").order("created_at",{ascending:false});
+    if(error){host.textContent="Could not load registrations.";return;}
     host.innerHTML=CLUBS.map(([slug,name])=>{
       const rows=data.filter(r=>r.club_slug===slug);
-      return `<div class="card registration-group"><h3>${escapeHTML(name)} <span>${rows.length} student account(s)</span></h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Student Name</th><th>Grade</th><th>Section</th><th>LRN</th><th>Contact Number</th><th>Account</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHTML(r.full_name)}</td><td>${escapeHTML(r.grade_level||"—")}</td><td>${escapeHTML(r.section||"—")}</td><td>${escapeHTML(r.lrn||"—")}</td><td>${escapeHTML(r.contact_number||"—")}</td><td><span class="status ${r.is_active===false?'rejected':'approved'}">${r.is_active===false?'Inactive':'Active'}</span><br><button class="mini-btn ${r.is_active===false?'approve':'reject'}" data-student-toggle="${escapeHTML(r.user_id)}" data-active="${r.is_active===false?'false':'true'}">${r.is_active===false?'Reactivate':'Deactivate'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No student accounts in this club yet.</p>'}</div>`;
+      const hasVoicePart=slug==="youth-chorus";
+      return `<div class="card registration-group"><h3>${escapeHTML(name)} <span>${rows.length} student(s)</span></h3>
+      ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Section</th><th>Email</th>${hasVoicePart?"<th>Voice Part</th>":""}<th>Status</th><th>Action</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${escapeHTML(r.student_name)}</td><td>${escapeHTML(r.section)}</td><td>${escapeHTML(r.email)}</td>${hasVoicePart?`<td>${escapeHTML(r.voice_part||"—")}</td>`:""}<td><span class="status ${escapeHTML(r.status)}">${escapeHTML(r.status)}</span></td><td>${r.status==="pending"?`<button class="mini-btn approve" data-id="${r.id}" data-status="approved">Approve</button><button class="mini-btn reject" data-id="${r.id}" data-status="rejected">Reject</button>`:`<button class="mini-btn reject" data-id="${r.id}" data-status="deleted">Remove</button>`}</td></tr>`).join("")}</tbody></table></div>`:'<p class="small">No registered students yet.</p>'}</div>`;
     }).join("");
-    $$('[data-student-toggle]',host).forEach(button=>button.addEventListener('click',async()=>{const next=button.dataset.active!=='true';const {error}=await db.from('profiles').update({is_active:next}).eq('user_id',button.dataset.studentToggle);if(error){alert(error.message);return;}await loadRegistrations();}));
+    $$("[data-id]",host).forEach(b=>b.addEventListener("click",async()=>{
+      const status=b.dataset.status,id=b.dataset.id;
+      const result=status==="deleted"?await db.from("registrations").delete().eq("id",id):await db.from("registrations").update({status}).eq("id",id);
+      if(result.error)alert("Action failed: "+result.error.message);else await loadRegistrations();
+    }));
   }
   async function saveOfficer(e){
     e.preventDefault();const f=e.currentTarget,fd=new FormData(f),file=fd.get("image");
@@ -233,7 +231,6 @@
     if(filter?.value)query=query.eq("club_slug",filter.value);
     const {data,error}=await query;
     if(error){host.textContent="Could not load club officers.";return;}
-    data.sort((a,b)=>CLUBS.findIndex(c=>c[0]===a.club_slug)-CLUBS.findIndex(c=>c[0]===b.club_slug)||positionRank(a.position)-positionRank(b.position));
     host.innerHTML=data.length?data.map(o=>`<div class="admin-list-item officer-admin-item"><img src="${escapeHTML(o.image_url)}" alt=""><div><strong>${escapeHTML(o.officer_name)}</strong><p>${escapeHTML(o.position)} · ${escapeHTML(clubName(o.club_slug))}</p><button class="mini-btn approve" data-edit-officer="${o.id}" data-name="${escapeHTML(o.officer_name)}" data-position="${escapeHTML(o.position)}">Edit details</button><button class="mini-btn reject" data-delete-officer="${o.id}" data-path="${escapeHTML(o.storage_path||"")}">Delete</button></div></div>`).join(""):'<p class="small">No officers have been added yet.</p>';
     $$("[data-edit-officer]",host).forEach(b=>b.addEventListener("click",async()=>{
       const officer_name=prompt("Officer full name:",b.dataset.name);if(officer_name===null)return;
@@ -341,7 +338,7 @@
     const host=$("#club-settings-list");if(!host)return;
     const {data,error}=await db.from("clubs").select("*").order("name");
     if(error){host.textContent="Could not load club settings.";return;}
-    host.innerHTML=data.map(c=>`<div class="setting-row"><div><strong>${escapeHTML(c.name)}</strong><small>${"Automatic activation after student sign-up"}</small></div><label class="switch"><input type="checkbox" data-club-toggle="${c.slug}" ${c.is_open?"checked":""}><span class="slider"></span><b>${c.is_open?"Open":"Closed"}</b></label></div>`).join("");
+    host.innerHTML=data.map(c=>`<div class="setting-row"><div><strong>${escapeHTML(c.name)}</strong><small>${APPROVAL_CLUBS.includes(c.slug)?"Admin approval required":"Automatic registration"}</small></div><label class="switch"><input type="checkbox" data-club-toggle="${c.slug}" ${c.is_open?"checked":""}><span class="slider"></span><b>${c.is_open?"Open":"Closed"}</b></label></div>`).join("");
     $$("[data-club-toggle]",host).forEach(input=>input.addEventListener("change",async()=>{
       const {error}=await db.from("clubs").update({is_open:input.checked}).eq("slug",input.dataset.clubToggle);
       if(error){alert(error.message);input.checked=!input.checked;}input.nextElementSibling.nextElementSibling.textContent=input.checked?"Open":"Closed";

@@ -86,7 +86,18 @@
       <p class="small">Add the official Facebook page URL for this club when available.</p>
     </section>
 
-    <section class="card info-card club-registration" id="club-registration" style="margin-top:18px"><h2>Club Access</h2><p class="small">Your club is selected when you create your student account. This page is available only to students assigned to this organization.</p><a class="btn" href="../dashboard.html">Return to Student Dashboard</a></section>
+    <section class="card info-card club-registration" id="club-registration" style="margin-top:18px">
+      <h2>Register for Barkada Kontra Droga</h2>
+      <p class="small">Complete this form to submit your club registration. Please use your active school email address.</p>
+      <div class="registration-status" data-registration-status>Checking registration availability...</div>
+      <form class="club-registration-form" data-club="bkd">
+        <label>Full Name<input type="text" name="student_name" required maxlength="120" placeholder="Enter your full name"></label>
+        <label>Grade &amp; Section<input type="text" name="section" required maxlength="80" placeholder="e.g. Grade 10 - Rizal"></label>
+        <label>School Email<input type="email" name="email" required maxlength="160" placeholder="Enter your school email"></label>
+        <button class="btn" type="submit">Submit Registration</button>
+        <p class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
   </section>
 </main>
 
@@ -96,10 +107,15 @@
       <strong>EMILIA AMBALADA POBLETE INTEGRATED HIGH SCHOOL</strong>
       <p>Student Organization Hub · Join. Connect. Lead.</p>
     </div>
-</div>
+    <div>
+      <strong>Contact</strong>
+      <p><a href="mailto:307813@deped.gov.ph">307813@deped.gov.ph</a></p>
+      <p>Deped Emilia Ambalada Poblete Integrated High School - Silang, Cavite</p>
+    </div>
+  </div>
 </footer>
-
-
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><script src="../js/auth.js" defer></script><script src="../js/portal.js" defer></script></body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/portal.js" defer></script>
+</body>
 </html>
