@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Literacy English - Emilia Ambalada Poblete Integrated High School Student Organization Hub">
+  <title>Literacy English | EAPIHS Student Organization Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+
+    <a class="brand-logo" href="../index.html">
+      <img class="school-logo" src="../assets/school-logo.jpg" alt="School Logo">
+    </a>
+
+    <div class="brand">
+      <strong>EMILIA AMBALADA POBLETE<br>INTEGRATED HIGH SCHOOL</strong>
+      <span>Student Organization Hub</span>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../clubs.html">Clubs</a>
+      <a href="../achievements.html">Accomplishments</a>
+      <a href="../about.html">About</a>
+    </nav>
+
+  </div>
+</header>
+
+<main>
+  <section class="container">
+
+    <a class="back-link" href="../clubs.html">← Back to all clubs</a>
+
+    <!-- CLUB HEADER -->
+    <div class="detail-hero">
+
+      <img src="../assets/english.jpg" alt="Literacy English Logo">
+
+      <div>
+        <div class="eyebrow">EAPIHS Student Organization</div>
+        <h1>Literacy English</h1>
+        <p>Language, Communication, Creativity, and Confidence.</p>
+      </div>
+
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="detail-tabs">
+      <a href="#overview">Overview</a>
+      <a href="#officers">Club Officers</a>
+      <a href="#achievements">Accomplishments</a>
+      <a href="#benefits">Benefits</a>
+      <a href="#club-registration">Registration</a>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="card info-card" id="overview">
+
+      <h2>About Literacy English</h2>
+
+      <p>
+        The Literacy English aims to develop students' communication skills
+        and confidence in using the English language. It encourages
+        students to improve their speaking, writing, reading, and
+        listening skills through fun and educational activities such
+        as storytelling, essay writing, spelling contests, speech
+        competitions, and other language-related events.
+      </p>
+
+      <h3>Club Activities</h3>
+
+      <ul class="benefit-list">
+        <li>Storytelling and reading activities</li>
+        <li>Essay and creative writing competitions</li>
+        <li>Spelling and vocabulary contests</li>
+        <li>Speech and public speaking activities</li>
+        <li>English language games and learning activities</li>
+      </ul>
+
+    </section>
+
+    <!-- OFFICERS -->
+    <section class="card" id="officers" style="margin-top:18px">
+      <h2>Club Officers</h2>
+      <p class="small">Meet the current officers of this organization.</p>
+      <div class="officer-grid" id="club-officer-list" data-club="literacy-english">
+        <p class="notice">Loading club officers...</p>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="card info-card" id="achievements" style="margin-top:18px">
+      <h2>Literacy English Accomplishments</h2>
+      <p class="small">Photos, dates, and details of this club's accomplishments and activities.</p>
+      <div class="club-accomplishment-grid accomplishment-grid" id="club-accomplishment-list" data-club="literacy-english">
+        <p class="notice">Loading club accomplishments...</p>
+      </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="card info-card" id="benefits" style="margin-top:18px">
+
+      <h2>Benefits of Joining Literacy English</h2>
+
+      <ul class="benefit-list">
+        <li>Improves English speaking and writing skills.</li>
+        <li>Builds confidence in public speaking.</li>
+        <li>Enhances vocabulary and grammar.</li>
+        <li>Develops creativity and communication skills.</li>
+        <li>Provides opportunities to join English-related competitions and activities.</li>
+      </ul>
+
+    </section>
+
+    <!-- CONTACT -->
+    <section class="card info-card" style="margin-top:18px">
+
+      <h2>Contact Information</h2>
+
+      <p>
+        <strong>Facebook Page:</strong> Literacy English
+      </p>
+
+      <p class="small">
+        The official Facebook page link will be added once available.
+      </p>
+
+    </section>
+
+
+    <section class="card info-card club-registration" id="club-registration" style="margin-top:18px">
+      <h2>Register for Literacy English</h2>
+      <p class="small">Complete this form to submit your club registration. Please use your active school email address.</p>
+      <div class="registration-status" data-registration-status>Checking registration availability...</div>
+      <form class="club-registration-form" data-club="literacy-english">
+        <label>Full Name<input type="text" name="student_name" required maxlength="120" placeholder="Enter your full name"></label>
+        <label>Grade &amp; Section<input type="text" name="section" required maxlength="80" placeholder="e.g. Grade 10 - Rizal"></label>
+        <label>School Email<input type="email" name="email" required maxlength="160" placeholder="Enter your school email"></label>
+        <button class="btn" type="submit">Submit Registration</button>
+        <p class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+
+    <div>
+      <strong>EMILIA AMBALADA INTEGRATED HIGH SCHOOL</strong>
+      <p>Student Organization Hub · Join. Connect. Lead.</p>
+    </div>
+
+    <div>
+      <strong>Contact</strong>
+      <p>
+        <a href="mailto:307813@deped.gov.ph">307813@deped.gov.ph</a>
+      </p>
+      <p>Deped Emilia Ambalada Poblete Integrated High School - Silang, Cavite</p>
+    </div>
+
+  </div>
+</footer>
+
+<script src="../js/app.js" defer></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/portal.js" defer></script>
+</body>
+</html>
