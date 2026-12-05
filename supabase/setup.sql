@@ -301,3 +301,47 @@ values
   ('yeso', 'Environmental Awareness Campaign', 'Y.E.S.O. members participated in an environmental activity promoting sustainability, cleanliness, and care for the school community.', '2026-10-15', 'assets/yeso.jpg', null),
   ('youth-chorus', 'Choral Performance and Practice', 'Youth Chorus members took part in a music and performance activity that developed vocal skills, discipline, and teamwork.', '2026-10-15', 'assets/youth-chorus.jpg', null)
 on conflict (club_slug, title, event_date) do nothing;
+
+
+-- Student account profiles. Run once in Supabase SQL Editor after backing up existing data.
+create table if not exists public.student_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  section text not null,
+  grade_level text not null check (grade_level in ('Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12')),
+  lrn text not null unique check (lrn ~ '^[0-9]{12}$'),
+  contact_number text not null,
+  club_slug text not null references public.clubs(slug),
+  email text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.student_profiles enable row level security;
+drop policy if exists "Students can read own profile" on public.student_profiles;
+create policy "Students can read own profile" on public.student_profiles for select to authenticated using (user_id = auth.uid());
+drop policy if exists "Students can create own profile" on public.student_profiles;
+create policy "Students can create own profile" on public.student_profiles for insert to authenticated with check (user_id = auth.uid() and lower(email) = lower(auth.jwt()->>'email'));
+drop policy if exists "Students can update own profile" on public.student_profiles;
+create policy "Students can update own profile" on public.student_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and lower(email) = lower(auth.jwt()->>'email'));
+drop policy if exists "Admins can manage student profiles" on public.student_profiles;
+create policy "Admins can manage student profiles" on public.student_profiles for all to authenticated using (public.is_portal_admin()) with check (public.is_portal_admin());
+
+-- Create the student profile from Auth signup metadata, including when email confirmation is enabled.
+create or replace function public.handle_new_student_signup()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.student_profiles (user_id, full_name, section, grade_level, lrn, contact_number, club_slug, email)
+  values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'section',
+    new.raw_user_meta_data->>'grade_level', new.raw_user_meta_data->>'lrn',
+    new.raw_user_meta_data->>'contact_number', new.raw_user_meta_data->>'club_slug', new.email)
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created_student_profile on auth.users;
+create trigger on_auth_user_created_student_profile
+after insert on auth.users
+for each row execute procedure public.handle_new_student_signup();

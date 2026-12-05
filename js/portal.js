@@ -135,9 +135,22 @@
     const host=$("#club-officer-list");if(!host)return;
     const slug=host.dataset.club;
     if(!db){host.innerHTML=configWarning();return;}
-    const {data,error}=await db.from("officers").select("*").eq("club_slug",slug).order("created_at",{ascending:true});
+    const {data,error}=await db.from("officers").select("*").eq("club_slug",slug);
     if(error){host.textContent="Unable to load club officers.";return;}
     if(!data.length){host.innerHTML='<p class="notice">No officers have been added for this club yet.</p>';return;}
+    const rank = position => {
+      const p=String(position||"").toLowerCase().trim();
+      const rules=[
+        [/^president$/,1],[/^vice president$/,2],[/^executive vice president$/,2],
+        [/^secretary$/,3],[/^assistant secretary$/,4],[/^treasurer$/,5],[/^assistant treasurer$/,6],
+        [/^auditor$/,7],[/^assistant auditor$/,8],[/public information officer|pio/,9],
+        [/protocol officer/,10],[/peace officer/,11],[/representative/,20],[/member/,90],[/officer/,95]
+      ];
+      const found=rules.find(([pattern])=>pattern.test(p));
+      const grade=p.match(/grade\s*(7|8|9|10|11|12)/);
+      return found ? found[1] + (grade ? Number(grade[1])/100 : 0) : 50;
+    };
+    data.sort((a,b)=>rank(a.position)-rank(b.position) || String(a.position).localeCompare(String(b.position)));
     host.innerHTML=data.map(o=>`<article class="officer officer-dynamic"><img class="officer-photo-img" src="${escapeHTML(imageSrc(o.image_url))}" alt="${escapeHTML(o.officer_name)}"><h4>${escapeHTML(o.officer_name)}</h4><p>${escapeHTML(o.position)}</p></article>`).join("");
   }
 
