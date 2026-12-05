@@ -142,12 +142,75 @@
   }
 
   async function publicAnnouncements(){
-    const host=$("#public-announcements");if(!host)return;
+    const host=$("#public-announcements");
+    if(!host)return;
+
+    const modal=$("#announcement-modal");
+    const modalTitle=$("#announcement-modal-title");
+    const modalDate=$("#announcement-modal-date");
+    const modalBody=$("#announcement-modal-body");
+
+    const closeModal=()=>{
+      if(!modal)return;
+      modal.hidden=true;
+      document.body.classList.remove("announcement-modal-open");
+    };
+
+    const openModal=(announcement)=>{
+      if(!modal)return;
+      modalTitle.textContent=announcement.title || "Announcement Details";
+      modalDate.textContent=announcement.posted_date || "";
+      modalBody.textContent=announcement.body || "";
+      modal.hidden=false;
+      document.body.classList.add("announcement-modal-open");
+      const closeButton=$(".announcement-modal-close",modal);
+      if(closeButton)closeButton.focus();
+    };
+
+    if(modal && !modal.dataset.bound){
+      modal.dataset.bound="true";
+      $$("[data-close-announcement]",modal).forEach(button=>
+        button.addEventListener("click",closeModal)
+      );
+      document.addEventListener("keydown",event=>{
+        if(event.key==="Escape" && !modal.hidden)closeModal();
+      });
+    }
+
     if(!db){host.innerHTML=configWarning();return;}
-    const {data,error}=await db.from("announcements").select("*").order("posted_date",{ascending:false}).limit(6);
+
+    const {data,error}=await db.from("announcements")
+      .select("*")
+      .order("posted_date",{ascending:false})
+      .limit(6);
+
     if(error){host.textContent="Unable to load announcements.";return;}
-    if(!data.length){host.innerHTML='<p class="notice">There are no announcements at the moment.</p>';return;}
-    host.innerHTML=data.map(a=>`<article class="card"><span class="event-date">${escapeHTML(a.posted_date)}</span><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.body)}</p></article>`).join("");
+    if(!data.length){
+      host.innerHTML='<p class="notice">There are no announcements at the moment.</p>';
+      return;
+    }
+
+    host.innerHTML=data.map((a,index)=>{
+      const safeTitle=escapeHTML(a.title);
+      const safeDate=escapeHTML(a.posted_date);
+      const shortBody=String(a.body || "").trim();
+      const preview=escapeHTML(shortBody.length>105 ? shortBody.slice(0,105).trimEnd()+"..." : shortBody);
+      return `<article class="card announcement-card">
+        <span class="event-date">${safeDate}</span>
+        <h3>${safeTitle}</h3>
+        <p class="announcement-preview">${preview || "Click below to read the announcement."}</p>
+        <button class="btn announcement-view-btn" type="button" data-announcement-index="${index}">
+          View Details
+        </button>
+      </article>`;
+    }).join("");
+
+    $$("[data-announcement-index]",host).forEach(button=>{
+      button.addEventListener("click",()=>{
+        const announcement=data[Number(button.dataset.announcementIndex)];
+        if(announcement)openModal(announcement);
+      });
+    });
   }
 
   async function adminInit(){

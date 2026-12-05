@@ -883,3 +883,116 @@ body.modal-open { overflow:hidden; }
 .admin-accomplishment-thumbnails { display:flex; flex-wrap:wrap; gap:6px; flex:0 0 auto; max-width:340px; }
 .admin-accomplishment-thumb { width:88px; height:76px; object-fit:cover; border-radius:9px; border:1px solid var(--line); }
 @media(max-width:560px) { .accomplishment-photo { height:130px; } .detail-modal-gallery { grid-template-columns:1fr; } .admin-accomplishment-thumbnails { max-width:100%; } }
+
+
+/* =========================================
+   PUBLIC ANNOUNCEMENTS - COMPACT CARDS
+========================================= */
+.announcement-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px;
+}
+
+.announcement-card h3 {
+  margin: 0;
+  color: var(--maroon);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.announcement-card .event-date {
+  font-size: 12px;
+}
+
+.announcement-card .announcement-preview {
+  margin: 0;
+  color: var(--text, #332323);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.announcement-view-btn {
+  margin-top: auto;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+/* =========================================
+   ANNOUNCEMENT DETAILS MODAL
+========================================= */
+.announcement-modal[hidden] {
+  display: none !important;
+}
+
+.announcement-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.announcement-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(25, 8, 10, 0.68);
+}
+
+.announcement-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(620px, 100%);
+  max-height: min(80vh, 700px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fffaf7;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.announcement-modal-dialog h2 {
+  margin: 12px 42px 16px 0;
+  color: var(--maroon);
+  line-height: 1.3;
+}
+
+.announcement-modal-body {
+  color: #332323;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 22px;
+}
+
+.announcement-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4e4e1;
+  color: var(--maroon);
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.announcement-modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .announcement-modal-dialog {
+    padding: 22px;
+  }
+}
